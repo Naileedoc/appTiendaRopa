@@ -1,0 +1,7 @@
+{
+  "name": "appTiendaRopa",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

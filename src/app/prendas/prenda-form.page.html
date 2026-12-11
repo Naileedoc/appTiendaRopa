@@ -1,0 +1,73 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/prendas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion() ? 'Editar prenda' : 'Nueva prenda' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <ion-item class="app-field" lines="none">
+          <ion-input label="SKU" labelPlacement="stacked" fill="outline" formControlName="sku"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.sku" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Nombre" labelPlacement="stacked" fill="outline" formControlName="nombre"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.nombre" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-select
+            label="Categoría"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="Elige una categoría"
+            formControlName="categoria"
+          >
+            @for (categoria of categorias(); track categoria) {
+              <ion-select-option [value]="categoria">{{ categoria }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <app-field-error [control]="form.controls.categoria" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Talla" labelPlacement="stacked" fill="outline" formControlName="talla"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.talla" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Color" labelPlacement="stacked" fill="outline" formControlName="color"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.color" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Precio" labelPlacement="stacked" fill="outline" type="number" min="0" step="0.01" formControlName="precio"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.precio" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Existencias" labelPlacement="stacked" fill="outline" type="number" min="0" step="1" formControlName="stock"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.stock" />
+
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+
+        <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </ion-button>
+      </form>
+    }
+  </div>
+</ion-content>

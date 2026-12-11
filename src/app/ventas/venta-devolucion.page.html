@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/ventas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle de venta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else if (venta(); as v) {
+      <div class="app-state">
+        <h2>{{ v.cliente?.nombre }}</h2>
+        <p>{{ v.fecha }} · Total {{ v.total | currency }}</p>
+      </div>
+
+      <ion-list class="app-list">
+        @for (detalle of v.detalles ?? []; track detalle.id) {
+          <ion-item class="app-card" lines="none">
+            <ion-label class="ion-text-wrap">
+              <h2>{{ detalle.prenda?.nombre }} ({{ detalle.prenda?.sku }})</h2>
+              <p>{{ detalle.cantidad }} x {{ detalle.precio_unitario | currency }} = {{ detalle.subtotal | currency }}</p>
+              @if (detalle.cantidad_devuelta > 0) {
+                <span class="app-chip">Devueltas: {{ detalle.cantidad_devuelta }}</span>
+              }
+              @if (detalle.observaciones) {
+                <p>{{ detalle.observaciones }}</p>
+              }
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+
+      @if (lineas().length === 0) {
+        <p class="app-state">Todas las prendas de esta venta ya fueron devueltas.</p>
+      } @else {
+        <h2>Registrar devolución</h2>
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+          @for (linea of lineas(); track linea) {
+            <ion-item class="app-field" lines="none">
+              <ion-input
+                [label]="(linea.detalle.prenda?.nombre ?? 'Prenda') + ' (máximo ' + linea.maximo + ')'"
+                labelPlacement="stacked"
+                fill="outline"
+                type="number"
+                min="0"
+                step="1"
+                [formControl]="linea.cantidad"
+              ></ion-input>
+            </ion-item>
+            <app-field-error [control]="linea.cantidad" />
+          }
+
+          <ion-item class="app-field" lines="none">
+            <ion-textarea
+              label="Observaciones (opcional)"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="observaciones"
+              [autoGrow]="true"
+              rows="2"
+            ></ion-textarea>
+          </ion-item>
+          <app-field-error [control]="form.controls.observaciones" />
+
+          @if (errorGeneral(); as mensaje) {
+            <p class="app-form-error">{{ mensaje }}</p>
+          }
+
+          <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Devolver prendas' }}
+          </ion-button>
+        </form>
+      }
+    } @else if (errorGeneral(); as mensaje) {
+      <p class="app-state">{{ mensaje }}</p>
+    }
+  </div>
+</ion-content>

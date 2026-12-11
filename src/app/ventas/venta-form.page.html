@@ -1,0 +1,100 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/ventas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nueva venta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <ion-item class="app-field" lines="none">
+          <ion-select
+            label="Cliente"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="Elige un cliente"
+            formControlName="cliente_id"
+          >
+            @for (cliente of clientesOpciones(); track cliente.id) {
+              <ion-select-option [value]="cliente.id">{{ cliente.nombre }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <app-field-error [control]="form.controls.cliente_id" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Fecha" labelPlacement="stacked" fill="outline" type="date" formControlName="fecha"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.fecha" />
+
+        @if (prendasDisponibles().length === 0) {
+          <p class="app-state">No hay prendas con existencias para vender.</p>
+        }
+
+        @for (linea of lineas(); track linea) {
+          <div [formGroup]="linea">
+            <ion-item class="app-field" lines="none">
+              <ion-select
+                label="Prenda"
+                labelPlacement="stacked"
+                fill="outline"
+                placeholder="Elige una prenda"
+                formControlName="prenda_id"
+              >
+                @for (prenda of opcionesPara($index); track prenda.id) {
+                  <ion-select-option [value]="prenda.id">
+                    {{ prenda.nombre }} {{ prenda.talla }} - {{ prenda.precio | currency }} ({{ prenda.stock }} disp.)
+                  </ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+            <app-field-error [control]="linea.controls.prenda_id" />
+
+            <ion-item class="app-field" lines="none">
+              <ion-input
+                label="Cantidad"
+                labelPlacement="stacked"
+                fill="outline"
+                type="number"
+                min="1"
+                step="1"
+                formControlName="cantidad"
+              ></ion-input>
+            </ion-item>
+            <app-field-error [control]="linea.controls.cantidad" />
+
+            @if (lineas().length > 1) {
+              <ion-button type="button" fill="clear" color="danger" size="small" (click)="quitarLinea($index)">
+                Quitar prenda
+              </ion-button>
+            }
+          </div>
+        }
+
+        @if (lineas().length < prendasDisponibles().length) {
+          <ion-button type="button" fill="clear" (click)="agregarLinea()">Agregar otra prenda</ion-button>
+        }
+
+        <div class="app-state">
+          <h2>Total: {{ total() | currency }}</h2>
+        </div>
+
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+
+        <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Registrar venta' }}
+        </ion-button>
+      </form>
+    }
+  </div>
+</ion-content>

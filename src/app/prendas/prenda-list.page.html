@@ -1,0 +1,81 @@
+<ion-header>
+
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Prendas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando() && items().length === 0) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    }
+
+    @if (error(); as mensaje) {
+      <div class="app-state">
+        <p>{{ mensaje }}</p>
+        <ion-button (click)="cargar()">Reintentar</ion-button>
+      </div>
+    } @else if (!cargando() && items().length === 0) {
+      <p class="app-state">No hay prendas todavía.</p>
+    }
+
+    @if (categorias().length > 0) {
+      <div class="categorias">
+        <button type="button" [class.activa]="categoria() === null" (click)="elegir(null)">Todas</button>
+        @for (nombre of categorias(); track nombre) {
+          <button type="button" [class.activa]="categoria() === nombre" (click)="elegir(nombre)">{{ nombre }}</button>
+        }
+      </div>
+    }
+
+    <ion-list class="app-list">
+      @for (prenda of visibles(); track prenda.id) {
+         <ion-item class="app-card" lines="none" button detail [routerLink]="['/prendas', prenda.id, 'editar']">
+           <img slot="start" class="foto" [src]="imagen(prenda)" [alt]="prenda.nombre" (error)="siguienteImagen(prenda)" />
+           <ion-label class="ion-text-wrap">
+             <h2>{{ prenda.nombre }}</h2>
+             <p>{{ prenda.categoria }} · Talla {{ prenda.talla }} · {{ prenda.color }}</p>
+             <span class="app-chip">{{ prenda.sku }}</span>
+             <span class="app-chip">{{ prenda.precio | currency }}</span>
+             <span class="app-chip">{{ prenda.stock > 0 ? prenda.stock + ' en existencia' : 'Agotada' }}</span>
+           </ion-label>
+           <ion-button
+             slot="end"
+             fill="clear"
+             color="danger"
+             aria-label="Eliminar prenda"
+             (click)="confirmarBorrado(prenda, $event)"
+           >
+             <ion-icon slot="icon-only" name="trash"></ion-icon>
+           </ion-button>
+         </ion-item>
+      }
+    </ion-list>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/prendas/nuevo" aria-label="Nueva prenda">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
+
+@if (items().length > 0) {
+  <ion-footer>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button [disabled]="pagina() <= 1" (click)="anterior()">Anterior</ion-button>
+      </ion-buttons>
+      <ion-title class="ion-text-center">Página {{ pagina() }} de {{ paginas() }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button [disabled]="pagina() >= paginas()" (click)="siguiente()">Siguiente</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-footer>
+}
